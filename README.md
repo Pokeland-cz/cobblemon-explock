@@ -8,13 +8,20 @@ Put the .jar file in the "mods" folder
 **Requires Cobblemon and Fabric API**
 <br><br>
 ## Commands
-There is only one command: `/explock <partyslot>`
+- `/explock <slot>`: locks exp gain. If the pokémon already has a lock or a level cap, removes it.
+- `/explock <slot> <level>`: lets the pokémon gain exp only up to that level.
+- `/explockstatus <slot>`: shows the current state.
 
 Example: locking my first pokémon exp gain will be `/explock 1`
+
+A candy that would go over the level cap is still fully consumed.
+A lock stays on the pokémon after a trade, the new owner can remove it with `/explock <slot>`.
 <br><br>
 ## Permissions
-By default the command can be run by default users.
-This mod supports LuckPerms, and the permission to use it is `explock.toggle`
+By default all players can use the commands. This mod supports LuckPerms:
+- `explock.toggle` for `/explock`
+- `explock.status` for `/explockstatus`
+
 <br><br>
 
 ### Discord

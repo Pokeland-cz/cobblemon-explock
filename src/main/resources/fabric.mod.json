@@ -8,10 +8,10 @@
 		"UnsafeDodo"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://github.com/Pokeland-cz/cobblemon-explock",
+		"sources": "https://github.com/Pokeland-cz/cobblemon-explock"
 	},
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"icon": "assets/cobblemon-explock/icon.png",
 	"environment": "*",
 	"entrypoints": {
