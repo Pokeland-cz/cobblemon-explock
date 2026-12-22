@@ -31,10 +31,14 @@ public class ExpLock implements ModInitializer {
     }
 
     private static void onExperienceGained(ExperienceGainedEvent.Pre event) {
-        int allowed = ExpLockData.allowedExperience(event.getPokemon(), event.getExperience());
+        int requested = event.getExperience();
+        int allowed = ExpLockData.allowedExperience(event.getPokemon(), requested);
+        if (allowed == requested) {
+            return;
+        }
         if (allowed <= 0) {
             event.cancel();
-        } else if (allowed < event.getExperience()) {
+        } else {
             event.setExperience(allowed);
         }
     }
