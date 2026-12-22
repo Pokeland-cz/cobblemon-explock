@@ -10,11 +10,13 @@ Put the .jar file in the "mods" folder
 ## Commands
 - `/explock <slot>`: locks exp gain. If the pokémon already has a lock or a level cap, removes it.
 - `/explock <slot> <level>`: lets the pokémon gain exp only up to that level.
+- `/explock all`: locks exp gain for the whole party, or unlocks it if everything is already locked. Pokémon with a level cap are skipped.
 - `/explockstatus <slot>`: shows the current state.
 
 Example: locking my first pokémon exp gain will be `/explock 1`
 
 A candy that would go over the level cap is still fully consumed.
+After a battle you get a message for each pokémon that gained less or no exp because of its lock or level cap.
 A lock stays on the pokémon after a trade, the new owner can remove it with `/explock <slot>`.
 <br><br>
 ## Permissions

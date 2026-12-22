@@ -209,6 +209,7 @@ Plně zamčený Pokémon zůstane chráněný i před záporným exp.
 3. Server je nový, stará data z verzí pro Cobblemon 1.6 se neřeší.
 4. LOCK-003, LOCK-004 a LOCK-005 schváleny a opraveny. README navíc uvádí, že zámek po trade zůstává.
 
-**Možná vylepšení (nejsou to chyby)**
-1. `/explock all` pro celou party.
-2. Zpráva po boji, že Pokémon kvůli zámku nedostal exp.
+**Vylepšení, doplněno po auditu**
+1. `/explock all` zamkne celou party, a když je už celá zamčená, odemkne ji. Pokémony se stropem vynechá.
+2. Po boji přijde jedna zpráva za každého Pokémona, kterému zámek nebo strop omezil exp.
+   Potřebuje event `BATTLE_ENDED`, minimální verze Cobblemonu je proto nově 1.8.2.

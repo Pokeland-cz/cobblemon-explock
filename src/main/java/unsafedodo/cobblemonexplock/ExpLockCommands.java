@@ -8,12 +8,16 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class ExpLockCommands {
     private static final String SLOT = "slotNumber";
@@ -22,14 +26,18 @@ public final class ExpLockCommands {
     private static final DynamicCommandExceptionType EMPTY_SLOT =
             new DynamicCommandExceptionType(slot -> Component.literal("No Pokemon in slot " + slot));
 
+    private static final SimpleCommandExceptionType NOTHING_TO_LOCK =
+            new SimpleCommandExceptionType(Component.literal("No Pokemon without a level cap in your party"));
+
     private ExpLockCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         int maxLevel = Cobblemon.INSTANCE.getConfig().getMaxPokemonLevel();
 
-        // /explock <slot> [level]
+        // /explock all, /explock <slot> [level]
         dispatcher.register(Commands.literal("explock")
                 .requires(Permissions.require("explock.toggle", 0))
+                .then(Commands.literal("all").executes(ExpLockCommands::toggleAll))
                 .then(Commands.argument(SLOT, IntegerArgumentType.integer(1, 6))
                         .executes(ExpLockCommands::toggle)
                         .then(Commands.argument(LEVEL, IntegerArgumentType.integer(1, maxLevel))
@@ -45,8 +53,31 @@ public final class ExpLockCommands {
     private static int toggle(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         Pokemon pokemon = getPokemon(ctx);
         boolean locked = ExpLockData.toggleLock(pokemon);
-        reply(ctx, prefix(pokemon, " is now ").append(state(locked ? "LOCKED" : "UNLOCKED", locked ? ChatFormatting.RED : ChatFormatting.GREEN)));
+        reply(ctx, prefix(pokemon, " is now ").append(lockState(locked)));
         return Command.SINGLE_SUCCESS;
+    }
+
+    /** Skips Pokémon with a level cap, so toggling the party on and off never loses the caps. */
+    private static int toggleAll(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        List<Pokemon> targets = new ArrayList<>();
+        int capped = 0;
+        for (Pokemon pokemon : Cobblemon.INSTANCE.getStorage().getParty(ctx.getSource().getPlayerOrException())) {
+            if (ExpLockData.getLevelCap(pokemon) == ExpLockData.NO_CAP) {
+                targets.add(pokemon);
+            } else {
+                capped++;
+            }
+        }
+        if (targets.isEmpty()) {
+            throw NOTHING_TO_LOCK.create();
+        }
+        boolean locked = ExpLockData.toggleLocks(targets);
+        MutableComponent message = Component.literal("Exp for your party is now ").append(lockState(locked));
+        if (capped > 0) {
+            message.append(" (" + capped + " with a level cap unchanged)");
+        }
+        reply(ctx, message);
+        return targets.size();
     }
 
     private static int setLevel(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -85,6 +116,10 @@ public final class ExpLockCommands {
 
     private static MutableComponent prefix(Pokemon pokemon, String suffix) {
         return Component.literal("Exp for ").append(pokemon.getDisplayName(false)).append(suffix);
+    }
+
+    private static MutableComponent lockState(boolean locked) {
+        return locked ? state("LOCKED", ChatFormatting.RED) : state("UNLOCKED", ChatFormatting.GREEN);
     }
 
     private static MutableComponent state(String text, ChatFormatting color) {

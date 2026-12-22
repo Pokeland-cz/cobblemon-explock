@@ -3,6 +3,8 @@ package unsafedodo.cobblemonexplock;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import net.minecraft.nbt.CompoundTag;
 
+import java.util.List;
+
 /**
  * Reads and writes the exp lock state stored in a Pokémon's persistent data.
  * Key names are unchanged from earlier versions so existing locks keep working.
@@ -55,6 +57,21 @@ public final class ExpLockData {
             data.remove(LOCKED_KEY);
         }
         markDirty(pokemon);
+        return lock;
+    }
+
+    /**
+     * Fully locks all given Pokémon, or unlocks them if every one is already locked.
+     *
+     * @return true if the Pokémon are now locked
+     */
+    public static boolean toggleLocks(List<Pokemon> pokemon) {
+        boolean lock = !pokemon.stream().allMatch(ExpLockData::isLocked);
+        for (Pokemon member : pokemon) {
+            if (isLocked(member) != lock) {
+                toggleLock(member);
+            }
+        }
         return lock;
     }
 
