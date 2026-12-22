@@ -29,7 +29,7 @@ public final class ExpLockCommands {
 
         // /explock <slot> [level]
         dispatcher.register(Commands.literal("explock")
-                .requires(Permissions.require("explock.toggle", 2))
+                .requires(Permissions.require("explock.toggle", 0))
                 .then(Commands.argument(SLOT, IntegerArgumentType.integer(1, 6))
                         .executes(ExpLockCommands::toggle)
                         .then(Commands.argument(LEVEL, IntegerArgumentType.integer(1, maxLevel))
@@ -37,7 +37,7 @@ public final class ExpLockCommands {
 
         // /explockstatus <slot>
         dispatcher.register(Commands.literal("explockstatus")
-                .requires(Permissions.require("explock.status", 2))
+                .requires(Permissions.require("explock.status", 0))
                 .then(Commands.argument(SLOT, IntegerArgumentType.integer(1, 6))
                         .executes(ExpLockCommands::status)));
     }
